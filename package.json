@@ -1,0 +1,21 @@
+{
+  "name": "baharat-store",
+  "private": true,
+  "packageManager": "pnpm@10.30.2",
+  "engines": {
+    "node": "^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"
+  },
+  "scripts": {
+    "dev": "turbo dev --filter=@baharat/web --filter=@baharat/backend",
+    "dev:mobile": "pnpm --filter @baharat/mobile dev",
+    "build": "turbo build",
+    "typecheck": "turbo typecheck",
+    "db:generate": "pnpm --filter @baharat/backend db:generate",
+    "db:migrate": "pnpm --filter @baharat/backend db:migrate",
+    "db:seed": "pnpm --filter @baharat/backend db:seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "^5.9.3"
+  }
+}
