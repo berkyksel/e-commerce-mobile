@@ -10,9 +10,10 @@ export const dynamic = "force-dynamic";
 export default async function ProductsPage({
   searchParams
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; q?: string }>;
 }) {
-  const { category } = await searchParams;
+  const { category, q } = await searchParams;
+  const query = q?.trim() ?? "";
   let products: Product[] = [];
   let errorMessage: string | null = null;
   try {
@@ -21,6 +22,13 @@ export default async function ProductsPage({
     errorMessage = error instanceof Error ? error.message : "Bilinmeyen bir bağlantı hatası.";
   }
   if (category) products = products.filter((product) => product.category.toLocaleLowerCase("tr") === (category === "bitki-caylari" ? "bitki çayları" : category));
+  if (query) {
+    const normalizedQuery = query.toLocaleLowerCase("tr");
+    products = products.filter((product) =>
+      [product.name, product.description, product.category, product.weight]
+        .some((value) => value.toLocaleLowerCase("tr").includes(normalizedQuery))
+    );
+  }
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
@@ -32,7 +40,7 @@ export default async function ProductsPage({
           <a href="/urunler?category=bitki-caylari" className="rounded-full border border-ink/15 px-4 py-2 hover:bg-white">Bitki çayları</a>
         </nav>
       </div>
-      {errorMessage ? <ApiError message={errorMessage} /> : <ProductGrid products={products} />}
+      {errorMessage ? <ApiError message={errorMessage} /> : <ProductGrid products={products} emptyMessage={query ? `“${query}” araması için ürün bulunamadı.` : undefined} />}
     </section>
   );
 }
